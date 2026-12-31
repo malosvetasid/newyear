@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>сто к одному — общий экран</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500&family=Ubuntu+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+html { font-size: min(1.0416vw, 1.85vh); }
+body { height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 29.6vw 3.6vw; }
+main { position: relative; height: 100vh; padding: 3rem 4.6rem 3rem; display: flex; flex-direction: column; }
+aside { height: 100vh; padding: 1.8vw 0 1.8vw 2rem; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 1.6rem; }
+.title { font-size: 5.6rem; font-weight: 500; line-height: 1; letter-spacing: -.035em; }
+.lobby .title { white-space: nowrap; }
+.h2 { font-size: 3.6rem; font-weight: 500; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+.cap { font-size: 1.15rem; color: var(--ink-2); }
+button, select { white-space: nowrap; font-size: 1.4rem; padding: .6rem 1.2rem; }
+select { background: var(--paper); border: 1px solid var(--ink); border-radius: 0; }
+
+/* лобби */
+.lobby { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; }
+.join { position: absolute; right: 2rem; top: 3.4rem; font-size: 1.8rem; font-weight: 500; }
+.tree { align-self: end; justify-self: end; margin: 0 1rem 1rem 0; font-size: 2.6rem; line-height: 1; text-align: center; white-space: pre; }
+.tree i { font-style: normal; display: inline-block; width: .95em; height: 1em; }
+.tree i.b { background: var(--live); color: #fff; border-radius: 50%; font-weight: 500; font-size: .7em; width: 1.36em; height: 1.36em; line-height: 1.36em; }
+.setup { align-self: end; display: grid; gap: 1.2rem; justify-items: start; padding-bottom: 1rem; }
+.setup label { font-size: 1.4rem; }
+.ticker { margin: 1.4rem -4.6rem 0; background: var(--ink); color: var(--paper); font-size: 1.4rem; padding: .7rem 0; overflow: hidden; white-space: nowrap; }
+.ticker div { width: max-content; animation: run 60s linear infinite; }
+@keyframes run { to { transform: translateX(-50%); } }
+
+/* вопрос */
+.top { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.6rem; gap: 2rem; }
+.clock { font-size: 5.6rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock.hot { color: var(--live); }
+.game .h2 { margin: 1.4rem 0 2.6rem; min-height: 2.2em; }
+.game { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.board { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.tile { white-space: normal; height: 6.2rem; background: var(--ph); display: grid; grid-template-columns: 1fr auto; align-items: center; padding: .4rem 1.4rem; border: 0; text-align: left; font-size: 1.7rem; }
+.tile .no { font-size: 2.4rem; color: var(--ink-2); grid-column: 1 / -1; text-align: center; }
+.tile.open { background: var(--ink); color: var(--paper); animation: flip .35s ease; }
+.tile b { font-weight: 500; line-height: 1.1; }
+.tile .pts { font-size: 2.6rem; font-weight: 500; padding-left: 1rem; }
+.tile .who { display: block; font-size: 1.15rem; font-weight: 400; line-height: 1.2; margin-top: .2rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #d5d5d5; }
+@keyframes flip { from { transform: scaleY(0); } }
+.pick .tile { outline: 2px solid var(--live); outline-offset: 2px; cursor: pointer; }
+.miss { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; max-height: 9rem; overflow: auto; padding: 3px; }
+.miss button { font-size: 1.15rem; padding: .25rem .7rem; }
+.miss button.sel { background: var(--live); color: #fff; border-color: var(--live); }
+.bar { margin-top: auto; padding-top: 1.4rem; display: flex; align-items: center; gap: 1rem; }
+
+/* финал */
+.final { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2rem; }
+.final ol { display: grid; gap: .6rem; font-size: 2.4rem; }
+.final li { display: grid; grid-template-columns: 3rem auto 1fr; gap: 1.4rem; }
+.final li span:last-child { color: var(--ink-2); }
+
+/* правая колонка */
+.qr svg { display: block; width: 100%; }
+.side-top { display: grid; gap: .8rem; }
+body.lob .side-top .qr { width: min(100%, 44vh); }
+body:not(.lob) .side-top { grid-template-columns: 9rem 1fr; align-items: center; gap: 1.2rem; }
+.code { font-size: 2.4rem; font-weight: 500; letter-spacing: .06em; }
+.url { overflow-wrap: anywhere; }
+.warn { color: var(--live); font-size: 1.15rem; }
+.players { flex: 1; overflow: auto; border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+.players li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.4em; gap: .6rem; font-size: 1.6rem; line-height: 1.2; padding: .38rem 0; }
+.players li > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.players .pt { text-align: right; }
+.players button { border: 0; padding: 0; font-size: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.players .off { opacity: .4; }
+.players .st { font-size: 1.15rem; line-height: 1.7; color: var(--ink-2); }
+.players .st em { color: var(--live); font-style: normal; }
+body.lob .players ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+body.lob .players li { grid-template-columns: minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body class="lob">
+<main>
+  <section class="lobby" id="lobby">
+    <p class="join">подключайтесь →</p>
+    <h1 class="title">сто<br>к одному</h1>
+    <span></span>
+    <div class="setup">
+      <label>вопросов <select id="count"><option>8</option><option selected>12</option><option>16</option></select></label>
+      <label>секунд на ответ <select id="sec"><option>45</option><option selected>60</option><option>90</option></select></label>
+      <button class="main" id="start">начать игру</button>
+      <p class="cap">пробел — дальше · f — полный экран</p>
+    </div>
+    <div class="tree" id="tree" aria-hidden="true"></div>
+  </section>
+  <section class="game" id="game" hidden>
+    <div class="top"><p id="round"></p><p class="clock" id="clock"></p></div>
+    <h2 class="h2" id="question"></h2>
+    <div class="board" id="board"></div>
+    <div class="miss" id="miss"></div>
+    <div class="bar"><button class="main" id="next"></button><button id="extra"></button><p class="cap" id="hint"></p></div>
+  </section>
+  <section class="final" id="final" hidden>
+    <h1 class="title" id="winner"></h1>
+    <ol id="places"></ol>
+    <div><button class="main" id="again">сыграть ещё</button></div>
+  </section>
+  <div class="ticker" id="ticker"><div></div></div>
+</main>
+<aside>
+  <div class="side-top"><div class="qr" id="qr"></div><div><p class="code" id="code"></p><p class="cap url" id="url"></p><p class="warn" id="warn"></p></div></div>
+  <div class="players"><ol id="players"></ol></div>
+</aside>
+<script src="questions.js"></script><script src="logic.js"></script><script src="net.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LIVES = 3, FIRST = 10;
+const ROUNDS = {
+  s: { name: "простая игра", mult: 1, note: "очки по табло" },
+  d: { name: "двойная игра", mult: 2, note: "очки ×2" },
+  t: { name: "тройная игра", mult: 3, note: "очки ×3" },
+  r: { name: "игра наоборот", mult: 1, note: "чем реже ответ, тем дороже" } };
+const PLAN = { 8: "sssddttr", 12: "sssssdddttrr", 16: "sssssssddddtttrr" };
+const REV = { 6: [10, 20, 40, 60, 90, 120], 8: [10, 20, 30, 45, 60, 80, 100, 120] };
+
+const fresh = () => ({ room: Array.from({ length: 6 }, () => "abcdefghkmnpqrstuvwxyz23456789"[Math.floor(Math.random() * 30)]).join(""),
+  phase: "lobby", players: [], kicked: [], used: [], qi: 0, cur: 0, count: 12, sec: 60, open: [], first: [], endsAt: 0 });
+let S;
+try { S = JSON.parse(localStorage.getItem("ny-host")); } catch {}
+if (!S || !S.room) S = fresh();
+let picked = null, closing = 0, dirty = 0, up = 0;
+
+const question = () => QUESTIONS[S.cur];
+const round = () => ROUNDS[PLAN[S.count][S.qi]];
+const points = i => round() === ROUNDS.r ? REV[question().a.length][i] : question().a[i][1] * round().mult;
+const online = p => Date.now() - p.seen < 15000;
+const done = p => p.miss.length >= LIVES || p.hits.length === question().a.length;
+const allOpen = () => S.open.length === question().a.length;
+const ranked = () => [...S.players].sort((a, b) => b.score - a.score);
+const place = p => 1 + S.players.filter(x => x.score > p.score).length;
+
+/* ── связь ── */
+const net = makeNet({ listen: topicOf(S.room, "p"), send: topicOf(S.room, "h"), onMessage: receive, onStatus: n => { up = n; warn(); if (n) push(); } });
+function snapshot() {
+  const g = S.phase === "ask" || S.phase === "reveal", a = question().a;
+  return { t: "s", v: Date.now(), phase: S.phase, qi: S.qi, total: S.count, sec: S.sec, kicked: S.kicked,
+    round: S.phase === "lobby" ? null : { name: round().name, note: round().note },
+    q: g ? question().q : "", left: S.phase === "ask" ? Math.max(0, S.endsAt - Date.now()) : 0,
+    n: a.length, tiles: a.map((x, i) => S.phase === "reveal" && S.open.includes(i) ? { t: x[0], p: points(i) } : 0),
+    players: S.players.map(p => ({ id: p.id, name: p.name, score: p.score, hits: p.hits.map(i => ({ i, t: a[i] ? a[i][0] : "" })), miss: p.miss, seq: p.seq, last: p.last })) };
+}
+let lastV = 0;
+function push() { if (dirty) return; dirty = setTimeout(() => { dirty = 0; const s = snapshot(); s.v = lastV = Math.max(s.v, lastV + 1); net.send(s); }, 120); }
+setInterval(push, 2500);
+function changed() { try { localStorage.setItem("ny-host", JSON.stringify(S)); } catch {} render(); push(); }
+
+function receive(m) {
+  if (!m || typeof m.id !== "string" || S.kicked.includes(m.id)) return;
+  let p = S.players.find(x => x.id === m.id);
+  if (m.t === "j") {
+    const name = String(m.name || "").replace(/\s+/g, " ").trim().slice(0, 14);
+    if (!name) return;
+    if (!p) {
+      if (S.players.length >= 30) return;
+      S.players.push({ id: m.id, name, score: 0, hits: [], miss: [], seq: 0, last: null, seen: Date.now() }); beep(660, .12); changed();
+    } else { p.seen = Date.now(); if (p.name !== name) { p.name = name; changed(); } }
+    return;
+  }
+  if (!p) return;
+  const was = online(p); p.seen = Date.now(); if (!was) render();
+  if (m.t === "g" && m.qi === S.qi && S.phase === "ask" && m.seq === p.seq + 1) {
+    const text = String(m.text || "").trim().slice(0, 60);
+    p.seq = m.seq;
+    if (done(p) || !norm(text)) { p.last = { seq: m.seq, r: "dup" }; return changed(); }
+    const i = matchAnswer(question(), text);
+    let r;
+    if (i >= 0 && p.hits.includes(i)) r = "dup";
+    else if (i >= 0) { p.hits.push(i); r = "hit"; if (S.first[i] == null) S.first[i] = p.id; }
+    else if (p.miss.some(x => norm(x) === norm(text))) r = "dup";
+    else { p.miss.push(text); r = "miss"; }
+    p.last = { seq: m.seq, r };
+    changed();
+  }
+}
+
+/* ── ход игры ── */
+function nextQuestion() {
+  let i = QUESTIONS.findIndex((_, k) => !S.used.includes(k));
+  if (i < 0) { S.used = []; i = 0; }
+  S.used.push(i); S.cur = i; S.phase = "ready"; S.open = []; S.first = []; picked = null; closing = 0;
+  S.players.forEach(p => { p.hits = []; p.miss = []; p.seq = 0; p.last = null; });
+}
+function openTile() {
+  const i = question().a.length - 1 - S.open.length;
+  S.open.push(i);
+  S.players.forEach(p => { if (p.hits.includes(i)) p.score += points(i) + (S.first[i] === p.id ? FIRST : 0); });
+  beep(S.players.some(p => p.hits.includes(i)) ? 880 : 300, .35);
+}
+function advance() {
+  if (S.phase === "lobby") {
+    if (!S.players.length) return;
+    S.count = +$("count").value; S.sec = +$("sec").value; S.qi = 0; S.players.forEach(p => { p.score = 0; });
+    if (QUESTIONS.length - S.used.length < S.count) S.used = [];
+    nextQuestion(); keepAwake();
+  } else if (S.phase === "ready") { S.phase = "ask"; S.endsAt = Date.now() + S.sec * 1000; closing = 0; beep(520, .25); }
+  else if (S.phase === "ask") S.phase = "reveal";
+  else if (S.phase === "reveal") {
+    if (!allOpen()) openTile();
+    else if (S.qi + 1 < S.count) { S.qi++; nextQuestion(); }
+    else { S.phase = "final"; [523, 659, 784, 1047].forEach((f, k) => setTimeout(beep, k * 160, f, .4)); }
+  } else return;
+  changed();
+}
+function extra() {
+  if (S.phase === "ready") nextQuestion();
+  else if (S.phase === "ask") { S.endsAt += 15000; closing = 0; }
+  changed();
+}
+function award(tile) {
+  if (!picked) return;
+  const p = S.players.find(x => x.id === picked.id);
+  if (p && !p.hits.includes(tile) && p.miss.includes(picked.text)) { p.hits.push(tile); p.miss = p.miss.filter(x => x !== picked.text); p.score += points(tile); beep(880, .3); }
+  picked = null; changed();
+}
+let lastTick = 0;
+setInterval(() => {
+  if (S.phase !== "ask") return;
+  const left = Math.max(0, S.endsAt - Date.now()), s = Math.ceil(left / 1000);
+  clock(s);
+  if (s !== lastTick && s <= 5 && s > 0) beep(440, .06);
+  lastTick = s;
+  const act = S.players.filter(online);
+  if (act.length && act.every(done)) closing = closing || Date.now() + 1500; else closing = 0;
+  /* запас: последние ответы с телефонов ещё в пути */
+  if (Date.now() > S.endsAt + 1300 || (closing && Date.now() > closing)) { S.phase = "reveal"; beep(220, .6); changed(); }
+}, 200);
+
+/* ── отрисовка ── */
+function clock(s) { $("clock").textContent = s; $("clock").classList.toggle("hot", s <= 10); }
+function warn() {
+  $("warn").textContent = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname) ? "страница открыта с компьютера: телефоны по этому QR не войдут"
+    : up ? "" : "нет связи, подключаюсь…";
+}
+function tree() {
+  const rows = [1, 3, 5, 3, 5, 7, 5, 7, 9, 11], spots = [[2, 1], [4, 3], [5, 1], [7, 5], [6, 2], [8, 7], [8, 1], [9, 5], [9, 9], [7, 2], [5, 5], [9, 2], [4, 1], [8, 4]];
+  $("tree").innerHTML = rows.map((n, r) => Array.from({ length: n }, (_, c) => {
+    const k = spots.findIndex(s => s[0] === r && s[1] === c), p = S.players[k];
+    return p ? `<i class="b">${esc([...p.name][0].toUpperCase())}</i>` : `<i>*</i>`;
+  }).join("")).join("\n") + "\n<i>|</i><i>|</i><i>|</i>";
+}
+function render() {
+  const f = S.phase, play = ["ready", "ask", "reveal"].includes(f);
+  document.body.classList.toggle("lob", f === "lobby");
+  $("lobby").hidden = f !== "lobby"; $("game").hidden = !play; $("final").hidden = f !== "final"; $("ticker").hidden = play;
+  if (f === "lobby") { tree(); $("start").disabled = !S.players.length; $("start").textContent = S.players.length ? "начать игру" : "ждём игроков"; }
+  if (play) {
+    const a = question().a, full = f === "reveal" && allOpen();
+    $("round").textContent = `${S.qi + 1} из ${S.count} · ${round().name} · ${round().note}`;
+    $("question").textContent = question().q;
+    if (f !== "ask") { $("clock").textContent = f === "ready" ? S.sec : ""; $("clock").classList.remove("hot"); }
+    $("board").style.gridTemplateRows = `repeat(${a.length / 2}, auto)`;
+    $("board").classList.toggle("pick", !!picked);
+    const html = a.map((x, i) => {
+      if (!S.open.includes(i) || f !== "reveal") return `<div class="tile"><span class="no">${i + 1}</span></div>`;
+      const who = S.players.filter(p => p.hits.includes(i)).map(p => esc(p.name) + (S.first[i] === p.id ? ` +${FIRST}` : "")).join(", ");
+      return `<${full ? "button" : "div"} class="tile open" data-i="${i}"><b>${esc(x[0])}<span class="who">${who || "никто"}</span></b><span class="pts">${points(i)}</span></${full ? "button" : "div"}>`;
+    });
+    [...html].forEach((h, i) => { const el = $("board").children[i]; if (!el) $("board").insertAdjacentHTML("beforeend", h); else if (el._h !== h) el.outerHTML = h; $("board").children[i]._h = h; });
+    while ($("board").children.length > a.length) $("board").lastChild.remove();
+    const misses = full ? S.players.flatMap(p => p.miss.map(text => ({ id: p.id, name: p.name, text }))) : [];
+    $("miss").innerHTML = misses.length ? `<span class="cap">${picked ? "теперь нажмите строку на табло:" : "мимо. спорный ответ можно засчитать:"}</span>` : "";
+    misses.forEach(m => { const b = document.createElement("button"); b.textContent = `${m.name}: ${m.text}`;
+      if (picked && picked.id === m.id && picked.text === m.text) b.className = "sel";
+      b.onclick = () => { picked = b.className ? null : m; render(); }; $("miss").append(b); });
+    $("next").textContent = f === "ready" ? "время пошло" : f === "ask" ? "закончить раньше" : !allOpen() ? "открыть ответ" : S.qi + 1 < S.count ? "следующий вопрос" : "итоги";
+    $("extra").hidden = f === "reveal"; $("extra").textContent = f === "ready" ? "другой вопрос" : "+15 секунд";
+    $("hint").textContent = f === "ready" ? "прочитайте вопрос вслух" : f === "ask" ? "пишите ответы в телефоне, три промаха — и вы вне вопроса" : full ? "" : `кто назвал первым, получает ещё ${FIRST}`;
+  }
+  if (f === "final") {
+    const r = ranked(), win = r.filter(p => p.score === r[0].score);
+    $("winner").textContent = win.length > 1 ? "победила дружба" : `${win[0].name} — ${win[0].score}`;
+    $("places").innerHTML = r.map(p => `<li><span>${place(p)}</span><span>${esc(p.name)}</span><span>${p.score}</span></li>`).join("");
+    $("places").style.fontSize = r.length > 10 ? "1.5rem" : r.length > 6 ? "1.8rem" : "";
+  }
+  const list = f === "lobby" ? S.players : ranked();
+  $("players").innerHTML = list.map(p => {
+    let st = "";
+    if (f === "ask") st = `${p.hits.length} ✓ <em>${"✕".repeat(p.miss.length)}</em>`;
+    else if (f === "reveal") st = `<em>${"✕".repeat(p.miss.length)}</em>`;
+    const name = f === "lobby" ? `<button data-kick="${esc(p.id)}" title="убрать из игры">${esc(p.name)}</button>` : `<span>${esc(p.name)}</span>`;
+    return `<li class="${online(p) ? "" : "off"}">${name}${f === "lobby" ? "" : `<span class="st">${st}</span><span class="pt">${p.score}</span>`}</li>`;
+  }).join("") || `<li class="cap">пока никого</li>`;
+}
+
+let ac;
+function beep(f, d) {
+  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {}
+}
+
+const link = new URL("./", location.href).href.replace(/[?#].*/, "") + "#" + S.room;
+$("qr").innerHTML = qrSvg(link); $("code").textContent = S.room; $("url").textContent = link.replace(/^https?:\/\//, "").replace(/#.*/, "");
+$("ticker").firstChild.textContent = "с_новым_годом/շնորհավոր_նոր_տարի/сто_к_одному/".repeat(16);
+$("count").value = S.count; $("sec").value = S.sec;
+$("start").onclick = $("next").onclick = e => { e.currentTarget.blur(); advance(); };
+$("extra").onclick = e => { e.currentTarget.blur(); extra(); };
+$("again").onclick = () => { S.phase = "lobby"; S.players.forEach(p => { p.hits = []; p.miss = []; p.seq = 0; p.last = null; }); changed(); };
+$("board").onclick = e => { const t = e.target.closest("[data-i]"); if (t) award(+t.dataset.i); };
+$("players").onclick = e => { const b = e.target.closest("[data-kick]"); if (b) { S.kicked.push(b.dataset.kick); S.players = S.players.filter(p => p.id !== b.dataset.kick); changed(); } };
+addEventListener("keydown", e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === "KeyF") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); return; }
+  if (/BUTTON|SELECT/.test(e.target.tagName)) return;
+  if (["Space", "ArrowRight", "PageDown"].includes(e.code)) { e.preventDefault(); if (S.phase !== "ask") advance(); }
+});
+setInterval(() => { if (S.phase !== "reveal" || !picked) render(); }, 5000);
+warn(); render();
+</script>
+</body>
+</html>

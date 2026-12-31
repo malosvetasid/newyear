@@ -1,0 +1,13 @@
+/* Токены из дизайн-системы Reels screening */
+:root { --paper: #fff; --ink: #161616; --ink-2: #555; --rule: #e4e4e4; --ph: #efefed; --ph-2: #e2e1de; --live: #d9183a;
+  --font: "Ubuntu Sans Mono", "Noto Sans Armenian", ui-monospace, Menlo, monospace; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); line-height: 1.35; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--paper); border: 1px solid var(--ink); border-radius: 0; }
+button.main { background: var(--ink); color: var(--paper); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+[hidden] { display: none !important; }

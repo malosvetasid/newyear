@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>сто к одному</title>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+body { font-size: 18px; min-height: 100dvh; padding: 20px; max-width: 560px; margin: auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-2); font-size: 16px; }
+h1 { font-size: 52px; line-height: 1; letter-spacing: -.035em; font-weight: 500; }
+h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.02em; font-weight: 500; text-wrap: balance; }
+form { display: grid; gap: 12px; }
+input { width: 100%; height: 56px; font-size: 20px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); -webkit-appearance: none; }
+button { height: 56px; font-size: 20px; width: 100%; }
+section { display: grid; gap: 18px; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.clock { font-size: 44px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hot, .x { color: var(--live); }
+.x { font-size: 30px; letter-spacing: 6px; }
+.x i { font-style: normal; color: var(--ph-2); }
+.say { min-height: 1.4em; font-weight: 500; }
+li { padding: 10px 14px; background: var(--ph); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+li.on { background: var(--ink); color: var(--paper); }
+li.no { background: none; padding: 2px 0; margin: 0; color: var(--ink-2); text-decoration: line-through; }
+.dim { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header><span id="who"></span><span id="net">подключаюсь…</span></header>
+<section id="join">
+  <h1>сто<br>к одному</h1>
+  <form id="jf"><input id="room" placeholder="код с экрана" aria-label="код с экрана" autocapitalize="none" autocomplete="off" maxlength="6">
+  <input id="name" placeholder="ваше имя" aria-label="ваше имя" maxlength="14" autocomplete="off" required><button class="main">играть</button></form>
+</section>
+<section id="wait" hidden><h2 id="wt"></h2><p class="dim" id="wd"></p></section>
+<section id="ask" hidden>
+  <div class="row"><span class="clock" id="clock"></span><span class="x" id="x"></span></div>
+  <h2 id="q"></h2>
+  <form id="gf"><input id="guess" placeholder="ваш ответ" aria-label="ваш ответ" autocomplete="off" maxlength="60" enterkeyhint="send"><button class="main">ответить</button></form>
+  <p class="say" id="say" role="status"></p>
+  <ul id="mine"></ul>
+</section>
+<section id="rev" hidden><h2 id="rq"></h2><ul id="tiles"></ul></section>
+<section id="fin" hidden><h1 id="fp"></h1><p id="fs"></p><ul id="ft"></ul></section>
+<script src="logic.js"></script><script src="net.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const newId = () => { const i = Math.random().toString(36).slice(2, 12); store.set("ny-id", i); return i; };
+let id = store.get("ny-id") || newId(), name = store.get("ny-name") || "", room = location.hash.slice(1).toLowerCase();
+let net, st = null, up = 0, heard = 0, endsAt = 0, pending = null, typedFor = -1, flushed = false, joined = false;
+const show = s => ["join", "wait", "ask", "rev", "fin"].forEach(k => { $(k).hidden = k !== s; });
+const me = () => st && st.players.find(p => p.id === id);
+
+$("room").hidden = !!room; $("name").value = name;
+$("jf").onsubmit = e => {
+  e.preventDefault();
+  name = $("name").value.trim(); room = room || $("room").value.trim().toLowerCase();
+  if (!name || !room) return;
+  store.set("ny-name", name); store.set("ny-room", room); location.replace("#" + room);
+  joined = true; keepAwake(); start(); hello(); draw();
+};
+function start() {
+  if (net) return;
+  net = makeNet({ listen: topicOf(room, "h"), send: topicOf(room, "p"), onStatus: n => { up = n; if (n) hello(); status(); },
+    onMessage: m => {
+      if (!m || m.t !== "s" || (st && m.v <= st.v)) return;
+      heard = Date.now(); st = m; endsAt = Date.now() + m.left;
+      if (joined && m.kicked.includes(id)) { id = newId(); joined = false; pending = null; }
+      const p = me();
+      if (joined && !p) hello();
+      if (pending && (m.phase !== "ask" || m.qi !== pending.qi || (p && p.seq >= pending.seq))) pending = null;
+      status(); draw();
+    } });
+}
+const hello = () => { if (joined && net) net.send({ t: "j", id, name }); };
+const post = () => { if (pending) net.send({ t: "g", id, ...pending }); };
+setInterval(hello, 4000); setInterval(post, 1200);
+setInterval(() => { status(); tick(); }, 250);
+function status() { $("net").textContent = !net ? "" : !up ? "подключаюсь…" : Date.now() - heard > 9000 ? "жду общий экран…" : "на связи"; }
+
+$("gf").onsubmit = e => { e.preventDefault(); guess(); $("guess").focus(); };
+function guess() {
+  const text = $("guess").value.trim(), p = me();
+  if (!text || !p || pending || st.phase !== "ask") return;
+  pending = { qi: st.qi, seq: p.seq + 1, text }; $("guess").value = ""; $("say").textContent = "проверяю…"; post();
+}
+function tick() {
+  if (!st || st.phase !== "ask" || !joined) return;
+  const left = endsAt - Date.now(), s = Math.max(0, Math.ceil(left / 1000));
+  $("clock").textContent = s; $("clock").classList.toggle("hot", s <= 10);
+  /* время вышло: отправляем то, что уже набрано */
+  if (left <= 0 && !flushed) { flushed = true; guess(); }
+  if (left > 0) flushed = false;
+}
+function draw() {
+  const p = me();
+  $("who").textContent = joined && p ? `${p.name} · ${p.score}` : "";
+  if (!joined) return show("join");
+  const wait = (a, b) => { $("wt").textContent = a; $("wd").textContent = b; show("wait"); };
+  if (!st) return wait("подключаюсь к игре", "если долго ничего не происходит, проверьте интернет и код " + room);
+  if (!p) return wait("вхожу в игру", "");
+  if (st.phase === "lobby") return wait("вы в игре", `ждём остальных. уже ${st.players.length} ${plural(st.players.length, "игрок", "игрока", "игроков")}`);
+  if (st.phase === "ready") return wait(st.round.name, `вопрос ${st.qi + 1} из ${st.total}. ${st.round.note}. слушайте вопрос`);
+  if (st.phase === "ask") {
+    if (typedFor !== st.qi) { typedFor = st.qi; $("guess").value = ""; $("say").textContent = ""; }
+    $("q").textContent = st.q;
+    $("x").innerHTML = "✕".repeat(p.miss.length) + `<i>${"✕".repeat(3 - p.miss.length)}</i>`;
+    const out = p.miss.length >= 3, all = p.hits.length === st.n;
+    $("gf").hidden = out || all;
+    if (!pending) $("say").textContent = out ? "три промаха. ждём остальных" : all ? "вы угадали всё табло!" : !p.last ? `на табло ${st.n} ответов, пишите по одному` : { hit: "есть такой ответ!", miss: "такого ответа нет", dup: "это уже было" }[p.last.r];
+    $("mine").innerHTML = p.hits.map(h => `<li class="on">${esc(h.t)}</li>`).join("") + p.miss.map(m => `<li class="no">${esc(m)}</li>`).join("");
+    tick(); return show("ask");
+  }
+  if (st.phase === "reveal") {
+    $("rq").textContent = st.q;
+    $("tiles").innerHTML = st.tiles.map((t, i) => { const mine = p.hits.some(h => h.i === i);
+      return `<li class="${t && mine ? "on" : ""}"><span>${t ? esc(t.t) : i + 1}</span><span>${t ? t.p : ""}</span></li>`; }).join("");
+    return show("rev");
+  }
+  const place = 1 + st.players.filter(x => x.score > p.score).length;
+  $("fp").textContent = `${place} место`; $("fs").textContent = `${p.score} ${plural(p.score, "очко", "очка", "очков")}. с новым годом!`;
+  $("ft").innerHTML = [...st.players].sort((a, b) => b.score - a.score).map(x => `<li class="${x.id === id ? "on" : ""}"><span>${esc(x.name)}</span><span>${x.score}</span></li>`).join("");
+  show("fin");
+}
+/* перезагрузили страницу посреди игры — возвращаемся сами */
+if (room && name && store.get("ny-room") === room) { joined = true; start(); }
+status(); draw();
+</script>
+</body>
+</html>
